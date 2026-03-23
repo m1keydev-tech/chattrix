@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "baseUrl": "./",
+        "paths": {
+            "@/*": ["src/*"],
+            "@components/*": ["src/components/*"],
+            "@libs/*": ["src/libs/*"],
+            "@configs/*": ["src/configs/*"],
+            "@pages/*": ["src/pages/*"],
+            "@hooks/*": ["src/hooks/*"],
+            "@context/*": ["src/context/*"],
+            "@services/*": ["src/services/*"],
+            "@redux/*": ["src/redux/*"],
+            "@configs/*": ["src/configs/*"],
+        }
+    }
+}
