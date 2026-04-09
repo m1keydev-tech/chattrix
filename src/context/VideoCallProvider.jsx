@@ -12,9 +12,12 @@ import {
   useAnswerCallMutation,
   useEndCallMutation,
   useInitiateCallMutation,
-  // useRejectCallMutation,
+  useRejectCallMutation,
 } from "@/services/videoCallApi";
 import VideoCallRoom from "@/components/VideoCall/VideoCallRoom";
+import { closeDialog, openDialog } from "@/redux/slice/dialogSlice";
+import { useDispatch } from "react-redux";
+import { openSnackbar } from "@/redux/slice/snackbarSlice";
 
 const VideoCallContext = createContext({});
 
@@ -29,14 +32,14 @@ const VideoCallProvider = ({ children }) => {
   const [callId, setCallId] = useState(null);
   const [callerInfo, setCallerInfo] = useState(null);
   const [connection, setConnection] = useState(null);
-
+  const dispatch = useDispatch();
   // const [pendingSDPOffer, setPendingSDPOffer] = useState(null);
   const pendingSDPOffer = useRef(null);
   // const peerConnection = useRef(null);
 
   const [initialCall] = useInitiateCallMutation();
   const [answerCall] = useAnswerCallMutation();
-  // const [rejectCall] = useRejectCallMutation();
+  const [rejectIncomingCall] = useRejectCallMutation();
   const [endCall] = useEndCallMutation();
   const pendingICECandidates = useRef([]);
   const setupPeerConnection = async ({ remoteUserId, callId }) => {
@@ -44,10 +47,27 @@ const VideoCallProvider = ({ children }) => {
       const pc = new RTCPeerConnection({
         iceServers: [
           {
-            urls: "stun:stun.l.google.com:19302",
+            urls: "stun:stun.relay.metered.ca:80",
           },
           {
-            urls: "stun:stun1.l.google.com:19302",
+            urls: "turn:global.relay.metered.ca:80",
+            username: "2fe07a99523ad0fd64d5ee19",
+            credential: "bBlbe6IRUVdLnml4",
+          },
+          {
+            urls: "turn:global.relay.metered.ca:80?transport=tcp",
+            username: "2fe07a99523ad0fd64d5ee19",
+            credential: "bBlbe6IRUVdLnml4",
+          },
+          {
+            urls: "turn:global.relay.metered.ca:443",
+            username: "2fe07a99523ad0fd64d5ee19",
+            credential: "bBlbe6IRUVdLnml4",
+          },
+          {
+            urls: "turns:global.relay.metered.ca:443?transport=tcp",
+            username: "2fe07a99523ad0fd64d5ee19",
+            credential: "bBlbe6IRUVdLnml4",
           },
         ],
       });
@@ -139,12 +159,43 @@ const VideoCallProvider = ({ children }) => {
     }
   };
 
+  const cleanCall = useCallback(() => {
+    if (connection) {
+      connection.closeConnection();
+    }
+
+    setConnection(null);
+    setIsInCall(false);
+    setIncomingCall(false);
+    setCallId(null);
+    setCallerInfo(null);
+  }, []);
+
+  const endCurrentCall = useCallback(async () => {
+    if (!isInCall) return;
+
+    try {
+      await endCall(callId).unwrap();
+    } catch (err) {
+      console.error("Error ending call:", err);
+    } finally {
+      cleanCall();
+    }
+  }, [callId, isInCall, cleanCall]);
+
   const handleIncomingCall = useCallback((data) => {
-    console.log("handleIncoming call", data);
+    // console.log("handleIncoming call", data);
     setIsInCall(false);
     setIncomingCall(true);
     setCallId(data.callId);
     setCallerInfo(data.caller);
+    dispatch(
+      openDialog({
+        title: "Incoming call",
+        contentType: "INCOMING_CALL_DIALOG",
+        closeActionType: Events.CALL_REJECTED,
+      }),
+    );
   });
 
   useEffect(() => {
@@ -184,6 +235,24 @@ const VideoCallProvider = ({ children }) => {
       connection.handleNewCandidate(data.candidate);
     });
     socket.on(Events.CALL_ENDED, cleanCall);
+    socket.on(Events.CALL_REJECTED, () => {
+      cleanCall();
+      dispatch(
+        openSnackbar({
+          type: "info",
+          message: "Your call was declined.",
+        }),
+      );
+    });
+
+    return () => {
+      socket.off(Events.INCOMING_CALL);
+      socket.off(Events.SDP_OFFER);
+      socket.off(Events.SDP_ANSWER);
+      socket.off(Events.ICE_CANDIDATE);
+      socket.off(Events.CALL_ENDED);
+      socket.off(Events.CALL_REJECTED);
+    };
   }, [
     callId,
     callerInfo?._id,
@@ -193,24 +262,60 @@ const VideoCallProvider = ({ children }) => {
     cleanCall,
   ]);
 
-  async function startCall(userId) {
-    const res = await initialCall(userId);
-    const peerConnection = await setupPeerConnection({
-      callId: res.data.callId,
-      remoteUserId: userId,
-    });
-    setIsInCall(true);
-    setConnection(peerConnection);
-    setCallId(res.data.callId);
-    const offer = await peerConnection.createOffer();
-    socket.emit(Events.SDP_OFFER, {
-      targetUserId: userId,
-      sdp: offer,
-      callId: res.data.callId,
-    });
-    // console.log(pc);
+  useEffect(() => {
+    if (isInCall && callId) {
+      const handleBeforeUnload = (e) => {
+        e.preventDefault();
+        // e.returnValue =
+        //   "You have an ongoing call. Are you sure you want to leave?";
+        endCurrentCall();
+      };
 
-    return res.data.callId;
+      window.addEventListener("beforeunload", handleBeforeUnload);
+
+      return () => {
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+      };
+    }
+  }, [isInCall, callId, endCurrentCall]);
+
+  async function startCall(userId) {
+    try {
+      const res = await initialCall(userId);
+      if (res.error) {
+        dispatch(
+          openSnackbar({
+            type: "error",
+            message:
+              res.error?.data?.message ||
+              "Failed to start call. Please try again.",
+          }),
+        );
+      }
+      const peerConnection = await setupPeerConnection({
+        callId: res.data.callId,
+        remoteUserId: userId,
+      });
+      setIsInCall(true);
+      setConnection(peerConnection);
+      setCallId(res.data.callId);
+      const offer = await peerConnection.createOffer();
+      socket.emit(Events.SDP_OFFER, {
+        targetUserId: userId,
+        sdp: offer,
+        callId: res.data.callId,
+      });
+      return res.data.callId;
+      // console.log(pc);
+    } catch (err) {
+      dispatch(
+        openSnackbar({
+          type: "error",
+          message:
+            err?.data?.message || "Failed to start call. Please try again.",
+        }),
+      );
+    }
   }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -241,25 +346,22 @@ const VideoCallProvider = ({ children }) => {
 
     setIsInCall(true);
     setIncomingCall(false);
+    dispatch(closeDialog());
   }
 
-  async function endCurrentCall() {
-    if (!isInCall) return;
+  async function rejectCall() {
+    if (!incomingCall) return;
 
-    await endCall(callId).unwrap();
-    cleanCall();
-  }
-
-  function cleanCall() {
-    if (connection) {
-      connection.closeConnection();
+    try {
+      await rejectIncomingCall(callId).unwrap();
+      // setIncomingCall(false);
+      // setCallId(null);
+      // setCallerInfo(null);
+      cleanCall();
+      dispatch(closeDialog());
+    } catch (err) {
+      console.err(err);
     }
-
-    setConnection(null);
-    setIsInCall(false);
-    setIncomingCall(false);
-    setCallId(null);
-    setCallerInfo(null);
   }
 
   return (
@@ -269,6 +371,9 @@ const VideoCallProvider = ({ children }) => {
           isInCall,
           setIsInCall,
           startCall,
+          acceptCall,
+          rejectCall,
+          callerInfo,
           localStream: connection?.localStream,
           remoteStream: connection?.remoteStream,
           endCurrentCall,

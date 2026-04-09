@@ -13,6 +13,9 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import AccountSettings from "./pages/AccountSettings";
 import MessagePage from "./pages/MessagePage";
 import ChatDetail from "./components/Messages/ChatDetail";
+import GroupPage from "./pages/GroupPage";
+import GroupExplore from "./components/Groups/GroupExplore";
+import MyGroups from "./components/Groups/MyGroups";
 
 const Homepage = lazy(() => import("./pages/Homepage.jsx"));
 const UserProfilePage = lazy(
@@ -72,6 +75,24 @@ const router = createBrowserRouter([
               {
                 path: "account",
                 element: <AccountSettings />,
+              },
+            ],
+          },
+          {
+            path: "/groups",
+            element: <GroupPage />,
+            children: [
+              {
+                index: true,
+                element: <Navigate to="explore" replace />,
+              },
+              {
+                path: "explore",
+                element: <GroupExplore />,
+              },
+              {
+                path: "my-groups",
+                element: <MyGroups />,
               },
             ],
           },

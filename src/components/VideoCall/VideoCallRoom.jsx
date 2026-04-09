@@ -28,8 +28,13 @@ const VideoCallRoom = () => {
     <>
       <div className="fixed inset-0 z-50 flex flex-col">
         <div className="relative flex-1">
-          <div className="absolute inset-0">
-            <video ref={remoteVideoRef} autoPlay playsInline />
+          <div className="absolute inset-0 bg-black">
+            <video
+              ref={remoteVideoRef}
+              autoPlay
+              playsInline
+              className="h-100 w-100"
+            />
           </div>
           <div className="absolute right-4 bottom-4 h-48 w-72 overflow-hidden rounded-lg bg-gray-900">
             <video ref={localVideoRef} autoPlay playsInline />

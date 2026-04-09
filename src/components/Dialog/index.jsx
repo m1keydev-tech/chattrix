@@ -3,11 +3,19 @@ import { DialogTitle, IconButton, Dialog as MUIDialog } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { Close } from "@mui/icons-material";
 import NewPostDialog from "./configs/NewPostDialog";
+import IncommingCallDialog from "./configs/IncommingCallDialog";
+import { Events } from "@/libs/constants";
+import { useVideoCallContext } from "@/context/VideoCallProvider";
+import NewGroupDialog from "./configs/NewGroupDialog";
 
 const DynamicContent = ({ contentType, additionalData }) => {
   switch (contentType) {
     case "NEW_POST_DIALOG":
       return <NewPostDialog userInfo={additionalData} />;
+    case "INCOMING_CALL_DIALOG":
+      return <IncommingCallDialog />;
+    case "NEW_GROUP_DIALOG":
+      return <NewGroupDialog />;
     default:
       return <p></p>;
   }
@@ -15,17 +23,26 @@ const DynamicContent = ({ contentType, additionalData }) => {
 
 const Dialog = () => {
   const dialog = useSelector((state) => state.dialog);
+  const { rejectCall } = useVideoCallContext();
   const dispatch = useDispatch();
+
+  const close = () => {
+    dispatch(closeDialog());
+    if (dialog.closeActionType === Events.CALL_REJECTED) {
+      rejectCall();
+    }
+  };
+
   return (
     <MUIDialog
       open={dialog.open}
       maxWidth={dialog.maxWidth}
       fullWidth={dialog.fullWidth}
-      onClose={() => dispatch(closeDialog())}
+      onClose={close}
     >
       <DialogTitle className="flex items-center justify-between border-b">
         {dialog.title}
-        <IconButton onClick={() => dispatch(closeDialog())}>
+        <IconButton onClick={close}>
           <Close />
         </IconButton>
       </DialogTitle>
