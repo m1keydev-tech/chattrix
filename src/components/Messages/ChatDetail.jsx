@@ -13,6 +13,7 @@ import UserAvatar from "../UserAvatar";
 import { IconButton } from "@mui/material";
 import { Videocam } from "@mui/icons-material";
 import { useVideoCallContext } from "@/context/VideoCallProvider";
+import { safeText } from "@/helpers";
 
 const ChatDetail = () => {
   const { userId } = useParams();
@@ -162,7 +163,7 @@ const ChatDetail = () => {
                                       : "bg-white shadow",
                                   )}
                                 >
-                                  <p>{msg.message}</p>
+                                  <p>{safeText(msg.message)}</p>
                                   {isLastIndex && (
                                     <p
                                       className={classNames(

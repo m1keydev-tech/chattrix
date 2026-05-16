@@ -15,6 +15,7 @@ import FormField from "@/components/FormField";
 import { closeDialog } from "@/redux/slice/dialogSlice";
 import { useDispatch } from "react-redux";
 import { openSnackbar } from "@/redux/slice/snackbarSlice";
+import { useNavigate } from "react-router-dom";
 
 const NewGroupDialog = () => {
   const TextArea = (props) => {
@@ -29,6 +30,9 @@ const NewGroupDialog = () => {
 
   const [createGroup, { isLoading }] = useCreateGroupMutation();
   const dispatch = useDispatch();
+
+  const navigate = useNavigate();
+
   const formSchema = yup.object({
     name: yup
       .string()
@@ -50,7 +54,8 @@ const NewGroupDialog = () => {
   });
 
   const onSubmit = async (formData) => {
-    await createGroup(formData);
+    const response = await createGroup(formData);
+    console.log(response);
     dispatch(closeDialog());
     dispatch(
       openSnackbar({
@@ -58,6 +63,7 @@ const NewGroupDialog = () => {
         message: "Create Group successfully",
       }),
     );
+    navigate(`/groups/${response.data._id}`);
   };
 
   return (

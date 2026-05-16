@@ -46,6 +46,15 @@ const SocketProvider = ({ children }) => {
       // Xử lý dữ liệu nhận được từ server nếu cần
       dispatch(
         rootApi.util.updateQueryData("getNotifications", undefined, (draft) => {
+          let newData = { ...data };
+          if (newData.userName) {
+            // Custom object author for request sent of group
+            newData.author = {
+              _id: newData.userId,
+              fullName: newData.userName,
+              image: newData.userImage,
+            };
+          }
           draft.notifications.unshift(data);
         }),
       );

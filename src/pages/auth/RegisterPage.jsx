@@ -9,6 +9,7 @@ import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { safeText } from "@/helpers";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -85,7 +86,7 @@ const RegisterPage = () => {
         />
         {isError && (
           <Alert severity="error">
-            {error?.data?.message ?? "Register failed"}
+            {safeText(error?.data?.message, "Register failed")}
           </Alert>
         )}
         <Button variant="contained" type="submit">

@@ -6,6 +6,8 @@ import { Alert, Snackbar } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { closeSnackbar } from "@/redux/slice/snackbarSlice";
 import Loading from "@/components/Loading";
+import { safeText } from "@/helpers";
+import Dialog from "@/components/Dialog";
 
 const RootLayout = () => {
   const { open, type, message } = useSelector((state) => {
@@ -31,9 +33,10 @@ const RootLayout = () => {
             variant="filled"
             sx={{ width: "100%" }}
           >
-            {message}
+            {safeText(message, "Có lỗi xảy ra")}
           </Alert>
         </Snackbar>
+        <Dialog />
       </div>
     </>
   );

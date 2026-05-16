@@ -7,6 +7,8 @@ import IncommingCallDialog from "./configs/IncommingCallDialog";
 import { Events } from "@/libs/constants";
 import { useVideoCallContext } from "@/context/VideoCallProvider";
 import NewGroupDialog from "./configs/NewGroupDialog";
+import NewGroupPostDialog from "./configs/NewGroupPostDialog";
+import ConfirmDialog from "./configs/ConfirmDialog";
 
 const DynamicContent = ({ contentType, additionalData }) => {
   switch (contentType) {
@@ -16,6 +18,15 @@ const DynamicContent = ({ contentType, additionalData }) => {
       return <IncommingCallDialog />;
     case "NEW_GROUP_DIALOG":
       return <NewGroupDialog />;
+    case "NEW_GROUP_POST_DIALOG":
+      return (
+        <NewGroupPostDialog
+          groupId={additionalData.groupId}
+          userInfo={additionalData}
+        />
+      );
+    case "CONFIRM_DIALOG":
+      return <ConfirmDialog {...additionalData} />;
     default:
       return <p></p>;
   }

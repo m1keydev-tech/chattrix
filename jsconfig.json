@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+        "ignoreDeprecations": "6.0",
         "baseUrl": "./",
         "paths": {
             "@/*": ["src/*"],
@@ -11,7 +12,6 @@
             "@context/*": ["src/context/*"],
             "@services/*": ["src/services/*"],
             "@redux/*": ["src/redux/*"],
-            "@configs/*": ["src/configs/*"],
         }
     }
 }

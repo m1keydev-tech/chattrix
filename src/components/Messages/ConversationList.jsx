@@ -5,6 +5,7 @@ import UserAvatar from "../UserAvatar";
 import TimeAgo from "../TimeAgo";
 import classNames from "classnames";
 import { Circle } from "@mui/icons-material";
+import { safeText } from "@/helpers";
 
 const ConversationList = () => {
   const { data: conversation = [] } = useGetConversationsQuery(undefined);
@@ -67,7 +68,7 @@ const ConversationList = () => {
                     {conversation.sender._id === currentUserID ? (
                       <span>You: </span>
                     ) : null}
-                    {conversation.message}
+                    {safeText(conversation.message)}
                   </p>
                 </div>
                 {isUnread && (

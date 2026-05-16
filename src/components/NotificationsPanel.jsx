@@ -7,7 +7,37 @@ import TimeAgo from "./TimeAgo";
 import UserAvatar from "./UserAvatar";
 
 const NotificationItem = ({ notify, onClick }) => {
-  console.log(notify);
+  if (notify.group && notify.notificationType === "GROUP_JOIN_REQUEST") {
+    return (
+      <Link
+        to={`/user/${notify?.author?._id}`}
+        className="font-medium"
+        onClick={() => onClick()}
+      >
+        <div className="flex items-center">
+          <UserAvatar
+            name={notify.author?.fullName}
+            src={notify.author?.image}
+          />
+          <div>
+            <div>
+              <p className="inline-block font-semibold">
+                {notify.author?.fullName}
+              </p>
+              request to join a group
+            </div>
+            <TimeAgo
+              date={notify.createdAt}
+              className="text-dark-700 -mt-[1px] text-xs"
+            />
+          </div>
+        </div>
+        ;
+      </Link>
+    );
+  }
+
+  // console.log(notify);
   if (notify.like)
     return (
       <Link

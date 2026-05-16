@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import Dialog from "./components/Dialog";
 import Loading from "./components/Loading";
 import { RouterProvider } from "react-router-dom";
 import { PersistGate } from "redux-persist/integration/react";
@@ -19,7 +18,6 @@ createRoot(document.getElementById("root")).render(
         <ThemeProvider theme={theme}>
           <VideoCallProvider>
             <RouterProvider router={router}></RouterProvider>
-            <Dialog />
           </VideoCallProvider>
         </ThemeProvider>
       </StrictMode>

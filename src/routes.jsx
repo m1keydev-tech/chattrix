@@ -16,6 +16,9 @@ import ChatDetail from "./components/Messages/ChatDetail";
 import GroupPage from "./pages/GroupPage";
 import GroupExplore from "./components/Groups/GroupExplore";
 import MyGroups from "./components/Groups/MyGroups";
+import GroupDetail from "./components/Groups/GroupDetail";
+import GroupDiscussion from "./components/Groups/GroupDiscussion";
+import GroupMembers from "./components/Groups/GroupMembers";
 
 const Homepage = lazy(() => import("./pages/Homepage.jsx"));
 const UserProfilePage = lazy(
@@ -93,6 +96,24 @@ const router = createBrowserRouter([
               {
                 path: "my-groups",
                 element: <MyGroups />,
+              },
+              {
+                path: ":groupId",
+                element: <GroupDetail />,
+                children: [
+                  {
+                    index: true,
+                    element: <Navigate to="discussion" replace />,
+                  },
+                  {
+                    path: "discussion",
+                    element: <GroupDiscussion />,
+                  },
+                  {
+                    path: "members",
+                    element: <GroupMembers />,
+                  },
+                ],
               },
             ],
           },
